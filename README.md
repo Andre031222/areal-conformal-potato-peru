@@ -1,6 +1,6 @@
-# Agricultural suitability of potato across Peru from a calibrated Bayesian areal model
+# Mapping potato suitability and its uncertainty across the districts of Peru with a calibrated Bayesian model
 
-**Agricultural suitability of potato across Peru from a calibrated Bayesian areal model** (manuscript under peer review)
+**Mapping potato suitability and its uncertainty across the districts of Peru with a calibrated Bayesian model** (manuscript under peer review)
 
 [![Status](https://img.shields.io/badge/Status-With%20editor-7B1FA2?style=flat-square)](#status)
 [![Data DOI](https://img.shields.io/badge/Data%20%26%20code-10.17632%2Fmcp876jbyt.1-1565C0?style=flat-square)](https://doi.org/10.17632/mcp876jbyt.1)
@@ -12,7 +12,7 @@
 [![Data: CC BY 4.0](https://img.shields.io/badge/Data-CC%20BY%204.0-337AB7?style=flat-square)](LICENSE-DATA)
 
 Richar Andre Vilca-Solorzano · Vladimiro Ibañez-Quispe · Fred Torres-Cruz
-*Laboratory of Computing in Research, Methodology and Analytics (LaCima), Faculty of Statistical and Computer Engineering, Universidad Nacional del Altiplano de Puno, Peru*
+*Department of Statistical and Informatics Engineering, Universidad Nacional del Altiplano (UNAP), Puno, Peru · Doctoral Program in Sustainable Agriculture, Universidad Nacional Agraria La Molina, Lima, Peru (F. Torres-Cruz)*
 
 ---
 
@@ -162,4 +162,4 @@ Code: [MIT](LICENSE). Data and figures: [CC BY 4.0](LICENSE-DATA).
 
 ## Contact
 
-Richar Andre Vilca-Solorzano · [andresolorzano@lacima.edu.pe](mailto:andresolorzano@lacima.edu.pe) · ORCID [0009-0003-2385-5263](https://orcid.org/0009-0003-2385-5263)
+Richar Andre Vilca-Solorzano · [andrevilcasolorzano@gmail.com](mailto:andrevilcasolorzano@gmail.com) · ORCID [0009-0003-2385-5263](https://orcid.org/0009-0003-2385-5263)
