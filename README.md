@@ -1,9 +1,8 @@
 # Mapping potato suitability and its uncertainty across the districts of Peru with a calibrated Bayesian model
 
-**Mapping potato suitability and its uncertainty across the districts of Peru with a calibrated Bayesian model** (submitted to *Computers and Electronics in Agriculture*, manuscript COMPAG-D-26-12698)
+**Mapping potato suitability and its uncertainty across the districts of Peru with a calibrated Bayesian model** (manuscript under peer review)
 
-[![Journal](https://img.shields.io/badge/Journal-Computers%20and%20Electronics%20in%20Agriculture%20(Elsevier%2C%20Q1)-E9711C?style=flat-square&logo=elsevier&logoColor=white)](https://www.sciencedirect.com/journal/computers-and-electronics-in-agriculture)
-[![Status](https://img.shields.io/badge/Status-With%20editor-7B1FA2?style=flat-square)](#status)
+[![Status](https://img.shields.io/badge/Status-Under%20peer%20review-7B1FA2?style=flat-square)](#status)
 [![Data DOI](https://img.shields.io/badge/Data%20%26%20code-10.17632%2Fmcp876jbyt.1-1565C0?style=flat-square)](https://doi.org/10.17632/mcp876jbyt.1)
 [![Data](https://img.shields.io/badge/Data-IV%20CENAGRO%202012%20%C2%B7%201783%20districts-1565C0?style=flat-square)](#data)
 [![R 4.6](https://img.shields.io/badge/R-4.6.1-276DC3?style=flat-square&logo=r&logoColor=white)](https://www.r-project.org/)
@@ -146,7 +145,7 @@ The district table combines the IV National Agricultural Census 2012 (INEI), Ter
 | Census application, hypotheses H1, H1b, H2 | Done (all supported) |
 | Sensitivity analyses (7) and spatial confounding check | Done |
 | Figures 1–6 | Done |
-| Manuscript | Submitted to *Computers and Electronics in Agriculture* on 25 November 2026 (COMPAG-D-26-12698); with the editor |
+| Manuscript | Under double-blind peer review (submitted 2 December 2026); the journal and reference will be added on publication |
 | Data and code on Mendeley Data | [doi:10.17632/mcp876jbyt.1](https://doi.org/10.17632/mcp876jbyt.1) |
 
 ## Citation
@@ -155,7 +154,7 @@ If you use this code or the district table, please cite the dataset (and the ori
 
 > Vilca-Solorzano, R.A., Ibañez-Quispe, V., Torres-Cruz, F., 2026. Data and code for: Agricultural suitability of potato across Peru from a calibrated Bayesian areal model [dataset]. Mendeley Data, V1. https://doi.org/10.17632/mcp876jbyt.1
 
-The article is under review at *Computers and Electronics in Agriculture*; the reference will be added here once it is published. Machine-readable metadata are in [`CITATION.cff`](CITATION.cff).
+The article is under peer review; the reference will be added here once it is published. Machine-readable metadata are in [`CITATION.cff`](CITATION.cff).
 
 ## License
 

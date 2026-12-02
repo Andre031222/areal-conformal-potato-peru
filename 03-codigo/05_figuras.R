@@ -366,8 +366,8 @@ fig6 <- function() {
 # Figura 3 (ggplot2 + patchwork): cobertura y ancho del intervalo al 90 % de M1 en el censo, por estrato.
 fig3_gg <- function() {
   OI <- c(nominal = "#E69F00", bloque = "#56B4E9", mondrian = "#0072B2")
-  NOM <- c(nominal = "Bayesian interval (uncalibrated)", bloque = "Block-conformal calibration",
-           mondrian = "Region-wise block-conformal calibration")
+  NOM <- c(nominal = "Nominal posterior interval", bloque = "Block-conformal set",
+           mondrian = "Region-wise block-conformal set")
   FORMA <- c(nominal = 21, bloque = 24, mondrian = 22)
   gl <- read.csv(file.path(RESULTADOS, "aplicacion", "cobertura_censo.csv")); gl <- gl[gl$modelo == "M1", ]
   rg <- read.csv(file.path(RESULTADOS, "aplicacion", "cobertura_censo_region.csv")); rg <- rg[rg$modelo == "M1", ]
@@ -385,50 +385,48 @@ fig3_gg <- function() {
     x[[length(x) + 1]] <- fila("50 km or more from\ntraining data", r, k / n, ci[1], ci[2], sum(g$ancho_medio * g$n) / n, n)
   }
   x <- do.call(rbind, x)
+  # Diseño simple: a) cobertura de cada regla por grupo (meta 90 %); b) cambio del ancho medio respecto
+  # del intervalo nominal. Se lee de izquierda a derecha: dónde llega la cobertura y cuánto cuesta.
   orden <- c("All districts", "Highlands", "Rest of Peru", "50 km or more from\ntraining data")
-  x$etiqueta <- factor(sprintf("%s\n(n = %d)", x$estrato, x$n), levels = rev(unique(sprintf("%s\n(n = %d)", x$estrato, x$n)[match(orden, x$estrato)])))
-  x$regla <- factor(x$regla, levels = names(OI))
-  dy <- c(nominal = 0.24, bloque = 0, mondrian = -0.24)
-  x$y <- as.numeric(x$etiqueta) + dy[as.character(x$regla)]
-  zebra <- data.frame(ymin = seq(1, 4, 2) - 0.5, ymax = seq(1, 4, 2) + 0.5)
-  base_t <- theme_minimal(base_family = "Latin Modern Roman", base_size = 9) +
-    theme(panel.grid = element_blank(), axis.ticks.y = element_blank(), legend.position = "bottom",
-          legend.title = element_blank(), legend.text = element_text(size = 8.4, colour = TINTA2),
-          axis.text = element_text(colour = TINTA2), axis.title = element_text(size = 8.64, colour = TINTA),
-          plot.title = element_text(size = 9.6, face = "bold", colour = TINTA), plot.title.position = "plot",
-          plot.margin = margin(4, 6, 4, 4))
-  esc_y <- scale_y_continuous(breaks = 1:4, labels = levels(x$etiqueta), limits = c(0.45, 4.55), expand = c(0, 0))
-  capas <- function(g) g + geom_rect(data = zebra, aes(xmin = -Inf, xmax = Inf, ymin = ymin, ymax = ymax),
-                                     inherit.aes = FALSE, fill = "#f5f5f3")
-  a <- capas(ggplot(x, aes(cob, y, colour = regla, fill = regla, shape = regla))) +
-    geom_vline(xintercept = 0.90, colour = "#8c8c8c", linetype = "22", linewidth = 0.4) +
-    geom_errorbar(aes(xmin = lo, xmax = hi), width = 0, linewidth = 0.7, orientation = "y") +
-    geom_point(size = 2.4, colour = "white", stroke = 0.5) +
-    scale_colour_manual(values = OI, labels = NOM) + scale_fill_manual(values = OI, labels = NOM) +
-    scale_shape_manual(values = FORMA, labels = NOM) + esc_y +
-    scale_x_continuous(limits = c(0.68, 1), breaks = seq(0.70, 1, 0.05), labels = function(v) paste0(round(100 * v), "%")) +
-    labs(x = "Districts whose census count fell inside\nthe 90% interval (95% CI)", y = NULL, title = "Coverage", tag = "a)") + base_t +
-    theme(axis.text.y = element_text(size = 8.64, colour = TINTA, hjust = 1, lineheight = 0.95),
-          panel.grid.major.x = element_line(colour = "#ececea", linewidth = 0.3))
-  v <- capas(ggplot(x, aes(1, y, colour = regla))) +
-    geom_text(aes(label = sprintf("%.1f%%  [%.1f, %.1f]", 100 * cob, 100 * lo, 100 * hi)), hjust = 1, size = 2.82,
+  x$grupo <- factor(sprintf("%s\n(n = %d)", x$estrato, x$n),
+                    levels = rev(unique(sprintf("%s\n(n = %d)", x$estrato, x$n)[order(match(x$estrato, orden))])))
+  x$regla <- factor(x$regla, levels = rev(names(OI)))
+  base <- x[x$regla == "nominal", c("grupo", "ancho")]; names(base)[2] <- "a0"
+  x <- merge(x, base, by = "grupo"); x$dw <- 100 * (x$ancho / x$a0 - 1)
+  # posición vertical fija: grupo k (de arriba abajo) y la regla desplazada dentro del grupo
+  x$y <- as.numeric(x$grupo) + c(nominal = 0.24, bloque = 0, mondrian = -0.24)[as.character(x$regla)]
+  ejey <- scale_y_continuous(breaks = seq_along(levels(x$grupo)), labels = levels(x$grupo), expand = expansion(add = 0.45))
+  tema3 <- theme_minimal(base_family = "Latin Modern Roman", base_size = 9) +
+    theme(panel.grid.minor = element_blank(), panel.grid.major.y = element_blank(),
+          panel.grid.major.x = element_line(colour = "#ececea", linewidth = 0.3),
+          axis.text = element_text(colour = TINTA2, size = 7.8), axis.text.y = element_text(colour = TINTA, size = 8, lineheight = 0.95),
+          axis.title = element_text(size = 8.2, colour = TINTA), legend.position = "bottom", legend.title = element_blank(),
+          legend.text = element_text(size = 8.2, colour = TINTA2),
+          plot.tag = element_text(size = 9.6, face = "bold", colour = TINTA), plot.margin = margin(3, 6, 3, 3))
+  esc <- list(scale_colour_manual(values = OI, labels = NOM, breaks = names(OI)),
+              scale_fill_manual(values = OI, labels = NOM, breaks = names(OI)),
+              scale_shape_manual(values = FORMA, labels = NOM, breaks = names(OI)))
+  ga <- ggplot(x, aes(cob, y, colour = regla, fill = regla, shape = regla)) +
+    annotate("rect", xmin = 0.88, xmax = 0.92, ymin = -Inf, ymax = Inf, fill = "#eaf3ec") +
+    geom_vline(xintercept = 0.90, colour = "#8c8c8c", linetype = "22", linewidth = 0.35) +
+    geom_segment(aes(x = lo, xend = hi, yend = y), linewidth = 0.55, show.legend = FALSE) +
+    geom_point(size = 2.3, colour = "white", stroke = 0.45) +
+    geom_text(aes(x = 1.005, label = sprintf("%.1f%%", 100 * cob)), hjust = 0, size = 2.5, colour = TINTA2,
               family = "Latin Modern Roman", show.legend = FALSE) +
-    scale_colour_manual(values = c(nominal = "#B07800", bloque = "#2f8fc4", mondrian = "#0072B2")) + esc_y +
-    scale_x_continuous(limits = c(0, 1), expand = c(0, 0)) +
-    labs(x = NULL, y = NULL, title = "Coverage [95% CI]") + base_t +
-    theme(axis.text = element_blank(), plot.title = element_text(size = 8.64, face = "bold", hjust = 1))
-  b <- capas(ggplot(x, aes(ancho, y, colour = regla, fill = regla, shape = regla))) +
-    geom_segment(aes(x = 0, xend = ancho, yend = y), linewidth = 0.45, alpha = 0.45, show.legend = FALSE) +
-    geom_point(size = 2.4, colour = "white", stroke = 0.5, show.legend = FALSE) +
-    scale_colour_manual(values = OI, labels = NOM) + scale_fill_manual(values = OI, labels = NOM) +
-    scale_shape_manual(values = FORMA, labels = NOM) + esc_y +
-    scale_x_continuous(limits = c(0, 0.62), breaks = seq(0, 0.6, 0.2), expand = c(0, 0)) +
-    labs(x = "Mean interval width\n(share of crop records)", y = NULL, title = "Width", tag = "b)") + base_t +
-    theme(axis.text.y = element_blank(), panel.grid.major.x = element_line(colour = "#ececea", linewidth = 0.3))
-  g <- (a + v + b + plot_layout(widths = c(1.9, 0.75, 1), guides = "collect")) &
-    theme(legend.position = "bottom", legend.margin = margin(6, 0, 0, 0),
-          plot.tag = element_text(size = 10.8, face = "bold", family = "Latin Modern Roman", colour = "black"))
-  guardar(g, "Fig3_cobertura_censo_region", 190, 100)
+    scale_x_continuous(limits = c(0.68, 1.04), breaks = seq(0.70, 1, 0.05), labels = function(v) paste0(round(100 * v), "%")) +
+    ejey + esc + labs(x = "Districts inside the 90% set (95% interval)", y = NULL, tag = "a)") + tema3
+  xb <- x[x$regla != "nominal", ]
+  gb <- ggplot(xb, aes(dw, y, colour = regla, fill = regla, shape = regla)) +
+    geom_vline(xintercept = 0, colour = "#8c8c8c", linewidth = 0.35) +
+    geom_segment(aes(x = 0, xend = dw, yend = y), linewidth = 0.55, show.legend = FALSE) +
+    geom_point(size = 2.3, colour = "white", stroke = 0.45, show.legend = FALSE) +
+    geom_text(aes(label = sub("^-", "\u2212", sprintf("%+.0f%%", dw)), hjust = ifelse(dw < 0, 1.4, -0.4)), size = 2.5, colour = TINTA2,
+              family = "Latin Modern Roman", show.legend = FALSE) +
+    scale_x_continuous(limits = c(-25, 200), breaks = c(0, 50, 100, 150), labels = function(v) ifelse(v == 0, "0%", sprintf("%+.0f%%", v))) +
+    ejey + esc + labs(x = "Change in mean width against\nthe nominal interval", y = NULL, tag = "b)") + tema3 +
+    theme(axis.text.y = element_blank())
+  g <- ga + gb + plot_layout(widths = c(1.6, 1), guides = "collect") & theme(legend.position = "bottom")
+  guardar(g, "Fig3_cobertura_censo_region", 165, 100)
 }
 
 
@@ -485,7 +483,7 @@ fig4_gg <- function() {
 fig5_gg <- function() {
   ab <- read.csv(file.path(RESULTADOS, "aplicacion", "abstencion.csv"))
   ab$clave <- ifelse(ab$regla == "sin abstención", "z", substr(ab$regla, 1, 1))
-  nombres <- c(a = "Bayesian interval", b = "Area-of-applicability mask", c = "GeoConformal",
+  nombres <- c(a = "Nominal posterior interval", b = "Area-of-applicability mask", c = "GeoConformal",
                d = "Conformal by DI bins", e = "Planned rule (block conformal)", g = "Risk-chosen level (exploratory)",
                z = "No abstention")
   ab <- ab[ab$clave %in% names(nombres), ]
@@ -536,14 +534,15 @@ fig5_gg <- function() {
     geom_hline(yintercept = 0.10, colour = "#8c8c8c", linetype = "22", linewidth = 0.4) +
     geom_boxplot(width = 0.45, outlier.shape = NA, fill = NA, colour = "#bdbdbd", linewidth = 0.4) +
     ggbeeswarm::geom_beeswarm(size = 1.6, cex = 2.6, alpha = 0.9) +
-    geom_text(data = cuenta, aes(grupo, 0.385, label = sprintf("%d of 20\nabove 10%%", error)), colour = TINTA,
+    geom_text(data = cuenta, aes(grupo, 0.385, label = sprintf("%d of 20 blocks above 10%%", error)), colour = TINTA,
               size = 2.52, family = "Latin Modern Roman", lineheight = 0.95, vjust = 1) +
     scale_colour_manual(values = c("#5b5a57", "#56B4E9", "#0072B2"), guide = "none") +
     scale_y_continuous(limits = c(-0.005, 0.39), breaks = seq(0, 0.3, 0.05), labels = pct) +
-    labs(x = NULL, y = "Misclassified in each validation block", title = "Error by block", tag = "b)") + tema_f5
-  g <- (a + b + plot_layout(widths = c(1.75, 1))) &
+    labs(x = NULL, y = "Misclassified districts\nin each validation block", title = "Error by block", tag = "b)") + tema_f5
+  # Vertical, a 165 mm (ancho de texto de JABES): curva de riesgo arriba y error por bloque abajo.
+  g <- (a / b + plot_layout(heights = c(1.5, 1))) &
     theme(plot.tag = element_text(size = 10.8, face = "bold", family = "Latin Modern Roman", colour = "black"))
-  guardar(g, "Fig5_riesgo_cobertura", 190, 92)
+  guardar(g, "Fig5_riesgo_cobertura", 165, 132)
 }
 
 # Globo de ubicación como imagen aparte, para el recuadro del PNG de la figura 1 (05_figuras.py).

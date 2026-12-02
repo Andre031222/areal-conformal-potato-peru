@@ -79,8 +79,8 @@ def fig2():
                                                           ("no_estacionario", "More variance in highlands"),
                                                           ("no_estacionario_este", "More variance in the east")])]
     mc = 1.96 * np.sqrt(0.9 * 0.1 / 1783)       # error Monte Carlo de una réplica (1783 distritos)
-    fig = plt.figure(figsize=(190 * MM, 112 * MM))
-    gs = GridSpec(2, 2, width_ratios=[1.65, 1], hspace=0.32, wspace=0.08, figure=fig)
+    fig = plt.figure(figsize=(165 * MM, 122 * MM))   # ancho de texto de JABES (165 mm), sin girar
+    gs = GridSpec(2, 2, width_ratios=[1.55, 1], hspace=0.34, wspace=0.08, figure=fig)
     rng = np.random.default_rng(1)
     off = {"nominal": 0.19, "bloque": -0.19}
     for fila, (titulo, esc) in enumerate(grupos):
@@ -124,8 +124,8 @@ def fig2():
         else:
             axc.set_xlabel("Held-out districts inside the 90% interval")
             axw.set_xlabel("Width (share of crop records)")
-    manejos = [Patch(fc=COL["nominal"], alpha=0.6, label="Bayesian interval (uncalibrated)"),
-               Patch(fc=COL["bloque"], alpha=0.6, label="After block-conformal calibration"),
+    manejos = [Patch(fc=COL["nominal"], alpha=0.6, label="Nominal posterior interval"),
+               Patch(fc=COL["bloque"], alpha=0.6, label="Block-conformal set"),
                Line2D([], [], marker="D", lw=0, ms=4, mfc="white", mec=TINTA, label="Mean of the replicates"),
                Patch(fc=BANDA, label="90% ± Monte Carlo error of one replicate")]
     fig.legend(handles=manejos, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.075),
@@ -370,12 +370,13 @@ def fig6():
                "12": "Junín", "13": "La Libertad", "14": "Lambayeque", "15": "Lima", "16": "Loreto",
                "17": "Madre de Dios", "18": "Moquegua", "19": "Pasco", "20": "Piura", "21": "Puno",
                "22": "San Martín", "23": "Tacna", "24": "Tumbes", "25": "Ucayali"}
-    fig = plt.figure(figsize=(190 * MM, 200 * MM))
+    fig = plt.figure(figsize=(165 * MM, 176 * MM))   # ancho de texto de JABES (165 mm)
     gs = GridSpec(2, 2, width_ratios=[1.75, 1], height_ratios=[1, 1], wspace=0.06, hspace=0.42, figure=fig)
     ax_a = fig.add_subplot(gs[:, 0]); ax_b = fig.add_subplot(gs[0, 1]); ax_c = fig.add_subplot(gs[1, 1])
 
     def base(ax, capas, titulo, letra, leyenda, titulo_leyenda, grande=False, ncol=1):
         ax.set_xlim(x0 - 25e3, x1 + 25e3); ax.set_ylim(y0 - 25e3, y1 + 25e3); ax.set_aspect("equal")
+        _contexto(ax, crs, nombres=grande)
         _tinte_relieve(ax, alfa_tinte=0.5)
         for valores, color in capas:
             d[valores].plot(ax=ax, color=color, lw=0, alpha=0.9, zorder=3, rasterized=True)
@@ -385,19 +386,20 @@ def fig6():
         if grande:
             for cod, g in deps.iterrows():
                 if cod not in NOMBRES: continue
-                c = g.geometry.representative_point()
-                ax.text(c.x, c.y, NOMBRES[cod], ha="center", va="center", fontsize=6.4, fontstyle="italic",
+                c = g.geometry.representative_point(); dx, dy = DESPLAZA_DEP.get(cod, (0, 0))
+                ax.text(c.x + dx * 1e3, c.y + dy * 1e3, NOMBRES[cod], ha="center", va="center", fontsize=6.4, fontstyle="italic",
                         color="#2f2e2b", path_effects=[pe.withStroke(linewidth=1.8, foreground="white")], zorder=6)
             lon, lat, _ = CIUDADES["Lima"]; cx, cy = tr.transform(lon, lat)
             ax.plot(cx, cy, "*", ms=7, mfc="#f0e442", mec=TINTA, mew=0.6, zorder=7)
-            _escala_norte(ax, fx=0.40, fy=0.02)
+            _escala_norte(ax, fx=0.40, fy=0.02, nx=0.90, ny=0.77)
+            _globo(ax, [0.80, 0.80, 0.20, 0.20])
             ax.legend(handles=leyenda, title=titulo_leyenda, loc="lower left", bbox_to_anchor=(0.0, 0.0), ncol=ncol,
                       frameon=False, fontsize=7.2, title_fontsize=7.6, alignment="left", handletextpad=0.4)
             ax.set_title(titulo, loc="left", fontsize=9.6, pad=5)
         else:
             ax.set_xticklabels([]); ax.yaxis.tick_right()
             ax.legend(handles=leyenda, title=titulo_leyenda, loc="upper left", bbox_to_anchor=(0.0, -0.02), ncol=ncol,
-                      frameon=False, fontsize=6.6, title_fontsize=7.0, alignment="left", columnspacing=0.8, handletextpad=0.4)
+                      frameon=False, fontsize=6.8, title_fontsize=7.2, alignment="left", columnspacing=0.8, handletextpad=0.4)
             ax.set_title(titulo, loc="left", fontsize=8.4, pad=4)
         ax.annotate(letra, xy=(0, 1), xycoords="axes fraction", xytext=(-6, 4), textcoords="offset points",
                     fontsize=10.8, fontweight="bold", ha="right", va="bottom")
@@ -452,6 +454,39 @@ def _tinte_relieve(ax, alfa_tinte=0.85):
     return hip, norma
 
 
+OCEANO = "#e4eef6"
+# Desplazamiento (km, este y norte) de los nombres de departamento que se pisan entre sí o con Lima.
+DESPLAZA_DEP = {"14": (-45, -20), "06": (45, 25), "02": (-55, -15), "10": (55, 10), "05": (-40, -15),
+                "03": (45, -10), "15": (45, 35), "13": (-20, 0), "12": (20, 0)}
+
+
+def _contexto(ax, crs, nombres=True):
+    """Océano y países vecinos (Natural Earth 1:50 m, dominio público) bajo el mapa del Perú."""
+    import geopandas as gpd
+    from pyproj import Transformer
+    import matplotlib.patheffects as pe
+    ax.set_facecolor(OCEANO)
+    v = gpd.read_file(RAIZ / "data" / "limites" / "paises_contexto_naturalearth.gpkg").to_crs(crs)
+    v[v["admin"] != "Peru"].plot(ax=ax, color="#ecebe6", edgecolor="white", lw=0.6, zorder=0.6)
+    if not nombres:
+        return
+    t = Transformer.from_crs(4326, crs, always_xy=True)
+    halo = [pe.withStroke(linewidth=1.6, foreground="white")]
+    for nombre, (lon, lat) in {"ECUADOR": (-78.7, -1.3), "COLOMBIA": (-72.4, -1.4), "BRAZIL": (-69.6, -8.2),
+                               "BOLIVIA": (-68.62, -14.9), "CHILE": (-69.75, -18.42)}.items():
+        x, y = t.transform(lon, lat)
+        ax.text(x, y, nombre, ha="center", va="center", fontsize=6.4, color="#8a8780", fontstyle="italic",
+                rotation=90 if nombre == "BOLIVIA" else 0, path_effects=halo, zorder=6)
+    ax.text(0.03, 0.47, "Pacific\nOcean", transform=ax.transAxes, ha="left", va="center", fontsize=7.2,
+            color="#6f93b3", fontstyle="italic", linespacing=1.1, zorder=6)
+
+
+def _globo(ax, rect):
+    """Globo de ubicación (imagen hecha con 05_figuras.R, globo_png)."""
+    img = plt.imread(FIG / "globo_ubicacion.png")
+    gax = ax.inset_axes(rect); gax.imshow(img, interpolation="lanczos"); gax.set_axis_off()
+
+
 def _marco_geografico(ax, crs):
     """Marcas de longitud y latitud en el borde del mapa (proyección UTM 18S)."""
     from pyproj import Transformer
@@ -460,21 +495,21 @@ def _marco_geografico(ax, crs):
     xs = [t.transform(lon, -10)[0] for lon in (-80, -76, -72)]
     ys = [t.transform(-75, lat)[1] for lat in (-4, -8, -12, -16)]
     ax.set_xticks(xs, ["80°W", "76°W", "72°W"]); ax.set_yticks(ys, ["4°S", "8°S", "12°S", "16°S"])
-    ax.tick_params(labelsize=5.8, length=2, width=0.5, colors=TINTA2)
+    ax.tick_params(labelsize=6.4, length=2, width=0.5, colors=TINTA2)
     for lado in ax.spines.values():
         lado.set_visible(True); lado.set_color(TINTA2); lado.set_linewidth(0.6)
     ax.set_xlim(x0, x1); ax.set_ylim(y0, y1)
     ax.set_xlabel(""); ax.set_ylabel("")
 
 
-def _escala_norte(ax, fx=0.06, fy=0.04):
+def _escala_norte(ax, fx=0.06, fy=0.04, nx=0.93, ny=0.965):
     x0, x1 = ax.get_xlim(); y0, y1 = ax.get_ylim()
     xs, ys = x0 + fx * (x1 - x0), y0 + fy * (y1 - y0)
     for k, c in zip(range(3), (TINTA, "white", TINTA)):
         ax.add_patch(mpl.patches.Rectangle((xs + k * 100e3, ys), 100e3, 14e3, fc=c, ec=TINTA, lw=0.5, zorder=8))
     for k, t in ((0, "0"), (300, "300 km")):
         ax.text(xs + k * 1e3, ys + 26e3, t, ha="center", va="bottom", fontsize=6.6, color=TINTA, zorder=8)
-    ax.annotate("N", xy=(x1 - 0.07 * (x1 - x0), y1 - 0.035 * (y1 - y0)), xytext=(x1 - 0.07 * (x1 - x0), y1 - 0.11 * (y1 - y0)),
+    ax.annotate("N", xy=(x0 + nx * (x1 - x0), y0 + ny * (y1 - y0)), xytext=(x0 + nx * (x1 - x0), y0 + (ny - 0.075) * (y1 - y0)),
                 ha="center", va="center", fontsize=8.4, fontweight="bold", color=TINTA, zorder=8,
                 arrowprops=dict(arrowstyle="-|>,head_length=0.6,head_width=0.3", color=TINTA, lw=1.0))
 
@@ -508,12 +543,13 @@ def fig1():
                "22": "San Martín", "23": "Tacna", "24": "Tumbes", "25": "Ucayali"}
     halo_dep = [pe.withStroke(linewidth=1.8, foreground="white")]
 
-    fig = plt.figure(figsize=(190 * MM, 200 * MM))
-    gs = GridSpec(2, 2, width_ratios=[1.75, 1], height_ratios=[1, 1], wspace=0.06, hspace=0.42, figure=fig)
+    fig = plt.figure(figsize=(165 * MM, 176 * MM))   # ancho de texto de JABES (165 mm)
+    gs = GridSpec(2, 2, width_ratios=[1.75, 1], height_ratios=[1, 1], wspace=0.06, hspace=0.60, figure=fig)
 
     # a: mapa principal grande; burbujas de superficie de papa coloreadas por la fracción de registros con papa
     ax = fig.add_subplot(gs[:, 0])
     ax.set_xlim(x0 - 25e3, x1 + 25e3); ax.set_ylim(y0 - 25e3, y1 + 25e3); ax.set_aspect("equal")
+    _contexto(ax, crs)
     hip, norma = _tinte_relieve(ax)
     deps.boundary.plot(ax=ax, color="white", lw=0.7, zorder=3)
     pais.boundary.plot(ax=ax, color=TINTA2, lw=0.9, zorder=4)
@@ -522,17 +558,19 @@ def fig1():
     cortes = [0, 0.05, 0.15, 0.30, 0.45, 1.01]
     paleta = sns.color_palette("rocket_r", len(cortes) - 1)
     cls = np.digitize(p["frac"], cortes) - 1
-    tam = lambda ha: 2.0 + 0.050 * np.power(ha, 0.88)
+    tam = lambda ha: 1.6 + 0.038 * np.power(ha, 0.88)
     ax.scatter(p["px"], p["py"], s=tam(p["ha_papa"].to_numpy()), c=[paleta[i] for i in cls], edgecolor="white",
                linewidth=0.3, alpha=0.9, zorder=5, rasterized=True)
     for cod, g in deps.iterrows():
         if cod not in NOMBRES: continue
         c = g.geometry.representative_point()
-        ax.text(c.x, c.y, NOMBRES[cod], ha="center", va="center", fontsize=6.4, fontstyle="italic",
+        dx, dy = DESPLAZA_DEP.get(cod, (0, 0))
+        ax.text(c.x + dx * 1e3, c.y + dy * 1e3, NOMBRES[cod], ha="center", va="center", fontsize=6.4, fontstyle="italic",
                 color="#3d3c39", path_effects=halo_dep, zorder=6)
     lx, ly, _ = ciudades["Lima"]
     ax.plot(lx, ly, "*", ms=7, mfc="#f0e442", mec=TINTA, mew=0.6, zorder=7)
-    _marco_geografico(ax, crs); _escala_norte(ax, fx=0.40, fy=0.02)
+    _marco_geografico(ax, crs); _escala_norte(ax, fx=0.40, fy=0.02, nx=0.90, ny=0.77)
+    _globo(ax, [0.80, 0.80, 0.20, 0.20])
     leg1 = ax.legend(handles=[Line2D([], [], marker="o", lw=0, ms=5.5, mfc=c, mec="white", mew=0.3,
                                      label=f"{100 * a:.0f}–{100 * b:.0f}%" if b < 1 else f"{100 * a:.0f}% or more")
                               for a, b, c in zip(cortes[:-1], cortes[1:], paleta)],
@@ -549,6 +587,7 @@ def fig1():
     # b: sierra y bloques de validación sobre el mismo relieve
     ax = fig.add_subplot(gs[0, 1])
     ax.set_xlim(x0 - 25e3, x1 + 25e3); ax.set_ylim(y0 - 25e3, y1 + 25e3); ax.set_aspect("equal")
+    _contexto(ax, crs, nombres=False)
     _tinte_relieve(ax, alfa_tinte=0.55)
     d[d["sierra"] == 1].plot(ax=ax, color=COL["bloque"], alpha=0.38, lw=0, zorder=3, rasterized=True)
     bloques.boundary.plot(ax=ax, color=TINTA, lw=0.45, zorder=4)
@@ -557,32 +596,45 @@ def fig1():
     sm = mpl.cm.ScalarMappable(norm=norma, cmap=hip)
     cax = ax.inset_axes([0.05, -0.10, 0.45, 0.03])
     cb = fig.colorbar(sm, cax=cax, orientation="horizontal"); cb.outline.set_linewidth(0.4)
-    cb.set_ticks([0, 2300, 5500]); cb.ax.tick_params(labelsize=5.5, length=2)
+    cb.set_ticks([0, 2300, 5500]); cb.ax.tick_params(labelsize=6.2, length=2)
     cb.ax.axvline(2300, color=COL["bloque"], lw=1.2)
     cb.set_label("Elevation (m)", fontsize=6.6, labelpad=1)
     ax.legend(handles=[Patch(fc=COL["bloque"], alpha=0.38, ec="none", label="Highlands (2300 m or more)"),
-                       Line2D([], [], color=TINTA, lw=0.8, label="145 km blocks (20 folds)")],
-              loc="upper left", bbox_to_anchor=(0.0, -0.17), frameon=False, fontsize=6.6)
+                       Line2D([], [], color=TINTA, lw=0.8, label="145 km cells (20 blocks)")],
+              loc="upper left", bbox_to_anchor=(0.0, -0.21), frameon=False, fontsize=6.8)
     ax.set_title("Highlands and validation blocks", loc="left", fontsize=8.4, pad=4)
     ax.annotate("b)", xy=(0, 1), xycoords="axes fraction", xytext=(-6, 4), textcoords="offset points",
                 fontsize=10.8, fontweight="bold", ha="right", va="bottom")
 
-    # c: perfil de altitud (altitud en el eje vertical, como el terreno)
+    # c: papa según la altitud: cada distrito es un punto; la línea es la mediana por franja de 250 m
     ax = fig.add_subplot(gs[1, 1])
-    hb = ax.hexbin(d["frac"], d["altitud_media_m"], gridsize=(14, 22), cmap="mako_r", mincnt=1, linewidths=0.2,
-                   edgecolors="white", extent=(0, 0.8, 0, 5000))
-    ax.axhline(2300, color=COL["bloque"], lw=0.9, ls=(0, (3, 2)))
-    ax.text(0.78, 2380, "Highlands", ha="right", va="bottom", fontsize=6.96, color=COL["bloque"])
-    ax.set_xlim(0, 0.8); ax.set_ylim(0, 5000)
-    ax.xaxis.set_major_formatter(mpl.ticker.FuncFormatter(lambda v, _: f"{100 * v:.0f}%"))
-    ax.set_xlabel("Crop records with potato"); ax.set_ylabel("Mean elevation of agricultural land (m)")
+    ax.axvspan(2300, 5000, color=COL["bloque"], alpha=0.10, lw=0, zorder=0)
+    ax.scatter(d["altitud_media_m"], d["frac"], s=3.5, color="#9a9890", alpha=0.45, lw=0, zorder=2, rasterized=True)
+    franjas = np.arange(0, 5001, 250)
+    d["franja"] = pd.cut(d["altitud_media_m"], franjas)
+    res = d.groupby("franja", observed=True)["frac"].agg(mediana="median", q1=lambda v: v.quantile(0.25),
+                                                         q3=lambda v: v.quantile(0.75), n="size")
+    res = res[res["n"] >= 5]
+    xm = np.array([iv.mid for iv in res.index])
+    ax.fill_between(xm, res["q1"], res["q3"], color=COL["nominal"], alpha=0.25, lw=0, zorder=3)
+    ax.plot(xm, res["mediana"], color=COL["nominal"], lw=1.6, zorder=4)
+    ax.axvline(2300, color=COL["bloque"], lw=0.9, ls=(0, (3, 2)), zorder=1)
+    ax.text(4950, 0.015, "Highlands", ha="right", va="bottom", fontsize=6.9, color=COL["bloque"])
+    ax.set_xlim(0, 5000); ax.set_ylim(0, 0.8)
+    ax.yaxis.set_major_formatter(mpl.ticker.FuncFormatter(lambda v, _: f"{100 * v:.0f}%"))
+    ax.xaxis.set_major_formatter(mpl.ticker.FuncFormatter(lambda v, _: f"{v / 1000:.0f}"))
+    ax.set_xlabel("Mean elevation of agricultural land (km)"); ax.set_ylabel("Crop records with potato")
     ax.yaxis.set_label_position("right"); ax.yaxis.tick_right()
-    cax = ax.inset_axes([0.42, 0.10, 0.52, 0.03])
-    cb = fig.colorbar(hb, cax=cax, orientation="horizontal"); cb.outline.set_linewidth(0.4)
-    cb.ax.tick_params(labelsize=5.5, length=2); cb.set_label("Districts per cell", fontsize=6.6, labelpad=1)
-    ax.set_title("Potato rises with elevation", loc="left", fontsize=8.4, pad=4)
-    ax.annotate("c)", xy=(0, 1), xycoords="axes fraction", xytext=(-6, 4), textcoords="offset points",
-                fontsize=10.8, fontweight="bold", ha="right", va="bottom")
+    ax.tick_params(labelsize=6.6); ax.xaxis.label.set_size(7.2); ax.yaxis.label.set_size(7.2)
+    ax.legend(handles=[Line2D([], [], marker="o", lw=0, ms=2.5, mfc="#9a9890", mec="none", label="District"),
+                       Line2D([], [], color=COL["nominal"], lw=1.6, label="Median by 250 m band"),
+                       Patch(fc=COL["nominal"], alpha=0.25, label="Interquartile range")],
+              loc="upper left", frameon=True, facecolor="white", framealpha=0.92, edgecolor="none", fontsize=6.4,
+              handlelength=1.4, borderaxespad=0.3)
+    ax.grid(color="#efeeea", lw=0.5, zorder=0)
+    ax.set_title("Potato rises with elevation", loc="left", fontsize=8.4, pad=4, x=0.09)
+    ax.annotate("c)", xy=(0, 1), xycoords="axes fraction", xytext=(0, 4), textcoords="offset points",
+                fontsize=10.8, fontweight="bold", ha="left", va="bottom")
     sns.despine(ax=ax, left=True, right=False)
 
     for ext in ("pdf", "tiff", "png"):
