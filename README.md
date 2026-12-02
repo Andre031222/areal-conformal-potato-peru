@@ -2,7 +2,7 @@
 
 **Mapping potato suitability and its uncertainty across the districts of Peru with a calibrated Bayesian model** (manuscript under peer review)
 
-[![Status](https://img.shields.io/badge/Status-With%20editor-7B1FA2?style=flat-square)](#status)
+[![Status](https://img.shields.io/badge/Status-Under%20peer%20review-7B1FA2?style=flat-square)](#status)
 [![Data DOI](https://img.shields.io/badge/Data%20%26%20code-10.17632%2Fmcp876jbyt.1-1565C0?style=flat-square)](https://doi.org/10.17632/mcp876jbyt.1)
 [![Data](https://img.shields.io/badge/Data-IV%20CENAGRO%202012%20%C2%B7%201783%20districts-1565C0?style=flat-square)](#data)
 [![R 4.6](https://img.shields.io/badge/R-4.6.1-276DC3?style=flat-square&logo=r&logoColor=white)](https://www.r-project.org/)
@@ -145,7 +145,7 @@ The district table combines the IV National Agricultural Census 2012 (INEI), Ter
 | Census application, hypotheses H1, H1b, H2 | Done (all supported) |
 | Sensitivity analyses (7) and spatial confounding check | Done |
 | Figures 1–6 | Done |
-| Manuscript | Under peer review |
+| Manuscript | Under double-blind peer review (submitted 2 December 2026); the journal and reference will be added on publication |
 | Data and code on Mendeley Data | [doi:10.17632/mcp876jbyt.1](https://doi.org/10.17632/mcp876jbyt.1) |
 
 ## Citation
