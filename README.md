@@ -1,6 +1,6 @@
 # Mapping potato suitability and its uncertainty across the districts of Peru with a calibrated Bayesian model
 
-**Mapping potato suitability and its uncertainty across the districts of Peru with a calibrated Bayesian model** (manuscript under peer review)
+Code, district-level data and results of a study that predicts where potato is grown in Peru, checks whether the model's uncertainty can be trusted, and corrects it where it cannot. The manuscript is under peer review.
 
 [![Status](https://img.shields.io/badge/Status-Under%20peer%20review-7B1FA2?style=flat-square)](#status)
 [![Data DOI](https://img.shields.io/badge/Data%20%26%20code-10.17632%2Fmcp876jbyt.1-1565C0?style=flat-square)](https://doi.org/10.17632/mcp876jbyt.1)
@@ -27,7 +27,7 @@ Bayesian areal models such as **BYM2** give a predictive interval for every area
 
 <p align="center">
   <img src="figuras/Fig1_area_estudio.png" width="85%" alt="Study area">
-  <br><sub><b>Figure 1.</b> Study area. a) Districts with potato in the 2012 census, sized by potato area and coloured by the share of crop records with potato. b) Highland districts (2300 m or more) and the 145 km validation blocks. c) Share of records with potato against mean elevation of agricultural land.</sub>
+  <br><sub><b>Figure 1.</b> Study area. a) Districts with potato in the 2012 census, sized by potato area and coloured by the share of crop records with potato. b) Highland districts (2300 m or more) and the 145 km cells that form the 20 validation blocks. c) Share of records with potato against mean elevation of agricultural land.</sub>
 </p>
 
 ## Main results
@@ -47,7 +47,7 @@ Bayesian areal models such as **BYM2** give a predictive interval for every area
 
 <p align="center">
   <img src="figuras/Fig3_cobertura_censo_region.png" width="95%" alt="Census and regional coverage">
-  <br><sub><b>Figure 3.</b> Coverage of the 90% intervals of M1 in the census by region and distance. a) Coverage with Clopper–Pearson 95% intervals. b) Mean interval width.</sub>
+  <br><sub><b>Figure 3.</b> Calibration of the 90% sets of M1 in the census, by group of districts. a) Share of districts inside the set, with Clopper–Pearson 95% intervals; shaded band: 88–92%. b) Change in mean width against the nominal interval.</sub>
 </p>
 
 <p align="center">
@@ -73,6 +73,7 @@ Bayesian areal models such as **BYM2** give a predictive interval for every area
 │   ├── tabla_distrital_2012.csv   1783 districts × 63 variables (dictionary in data/README.md)
 │   ├── clima_pisco_distrito_2012.csv  M1 climate covariates from PISCO (sensitivity analysis)
 │   ├── limites/distritos_2012.gpkg    District polygons harmonised to the 2012 census
+│   ├── limites/paises_contexto_naturalearth.gpkg  Neighbouring countries for the maps (Natural Earth)
 │   ├── ubigeo_2023_a_2012.csv     2023 district codes mapped to 2012 census districts
 │   ├── etiqueta_papa_distrito_2012.csv  Census potato counts by district
 │   └── SOURCES.md                 References, DOIs and licences of every source
@@ -83,7 +84,7 @@ Bayesian areal models such as **BYM2** give a predictive interval for every area
 │   ├── clima_pisco.py             PISCO climate by district (sensitivity analysis)
 │   ├── relieve_sombreado.R        Hillshade of Peru from Copernicus GLO-90 for the maps
 │   ├── fuentes_lm/                Latin Modern fonts used in the figures (GUST Font License)
-│   └── requirements.txt           Python packages
+│   └── requirements.txt           Python packages to download and build the data
 ├── 03-codigo/                     Statistical analysis (R), run in numerical order
 │   ├── 00_comun.R                 Paths, seed, variables, in-fold preprocessing
 │   ├── 01_grafo_bloques.R         Adjacency graph and 20 spatial blocks of 145 km
@@ -100,6 +101,7 @@ Bayesian areal models such as **BYM2** give a predictive interval for every area
 ├── 04-resultados/                 Result tables (large .rds outputs are regenerated)
 ├── figuras/                       Figures (PNG)
 ├── docs/                          Analysis plan fixed before model fitting, with its 13 deviations (Spanish)
+├── requirements-venv.txt          Python packages to draw Figures 1, 2 and 6
 ├── CITATION.cff
 ├── LICENSE                        MIT (code)
 └── LICENSE-DATA                   CC BY 4.0 (data)
@@ -119,7 +121,7 @@ Run every command from the repository root. All scripts use the seed `20261116`.
 | Census analysis | `Rscript 03-codigo/06_analisis_censo.R` | 30 s |
 | Sensitivity analyses | `PARALELO=6 sh 03-codigo/07_sensibilidad_lanzar.sh` then `Rscript 03-codigo/08_analisis_sensibilidad.R` | several hours |
 | Spatial confounding | `Rscript 03-codigo/09_confusion_espacial.R` | 1 min |
-| Figures | `Rscript data-raw/relieve_sombreado.R`, `Rscript 03-codigo/05_figuras.R`, then `.venv/bin/python 03-codigo/05_figuras.py` (`python3 -m venv .venv && .venv/bin/pip install -r data-raw/requirements.txt`) | 3 min |
+| Figures | `Rscript data-raw/relieve_sombreado.R`, `Rscript 03-codigo/05_figuras.R`, then `.venv/bin/python 03-codigo/05_figuras.py` (`python3 -m venv .venv && .venv/bin/pip install -r requirements-venv.txt`) | 3 min |
 
 **From the raw sources** (about 6 GB of downloads):
 
@@ -145,7 +147,7 @@ The district table combines the IV National Agricultural Census 2012 (INEI), Ter
 | Census application, hypotheses H1, H1b, H2 | Done (all supported) |
 | Sensitivity analyses (7) and spatial confounding check | Done |
 | Figures 1–6 | Done |
-| Manuscript | Under double-blind peer review (submitted 2 December 2026); the journal and reference will be added on publication |
+| Manuscript | Under double-blind peer review since December 2026; the journal and reference will be added on publication |
 | Data and code on Mendeley Data | [doi:10.17632/mcp876jbyt.1](https://doi.org/10.17632/mcp876jbyt.1) |
 
 ## Citation

@@ -44,6 +44,8 @@ Every variable in `tabla_distrital_2012.csv` comes from one of the sources below
 
 **ECOCROP parameters.** Hijmans, R.J., 2021. Recocrop: Estimating Environmental Suitability for Plants [software], version 0.4-2. CRAN: Contributed Packages. https://doi.org/10.32614/CRAN.package.Recocrop
 
+**Country outlines.** Natural Earth. Admin 0 – Countries [dataset], public domain. https://www.naturalearthdata.com/
+
 ## This repository
 
 Vilca-Solorzano, R.A., Ibañez-Quispe, V., Torres-Cruz, F., 2026. Data and code for: Agricultural suitability of potato across Peru from a calibrated Bayesian areal model. Mendeley Data, V1. https://doi.org/10.17632/mcp876jbyt.1

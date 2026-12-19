@@ -13,6 +13,7 @@ data/*
 !data/limites/
 data/limites/*
 !data/limites/distritos_2012.gpkg
+!data/limites/paises_contexto_naturalearth.gpkg
 
 # Figuras: se publica el PNG; PDF y TIFF se regeneran con 03-codigo/05_figuras.R
 figuras/*.pdf

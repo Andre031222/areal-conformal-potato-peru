@@ -1,7 +1,7 @@
 """P1 · Paso 5 (versión Python): figuras del manuscrito con seaborn y matplotlib.
 
 Lee las tablas de 04-resultados y guarda cada figura en figuras/ como PDF (vectorial), TIFF y PNG
-a 600 dpi, a 190 mm de ancho (página completa de Elsevier). Colores de Okabe e Ito.
+a 600 dpi, a 165 mm de ancho. Colores de Okabe e Ito.
 Uso: .venv/bin/python 03-codigo/05_figuras.py [fig2 ...]
 """
 import pathlib
